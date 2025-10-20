@@ -1,0 +1,60 @@
+# Arquivos gerados por Python
+# ===========================
+*.pyc
+__pycache__/
+venv/
+.venv/
+
+# Ambientes virtuais
+# ==================
+# Ignora a pasta venv, que contém todas as dependências do projeto.
+# Isso impede que arquivos específicos do seu ambiente local sejam enviados ao repositório.
+# O nome do diretório do ambiente virtual pode ser `venv` ou `.venv`.
+venv/
+.venv/
+
+# Arquivos de dados sensíveis e configurações locais
+# ===================================================
+# Ignora o arquivo de variáveis de ambiente.
+# Este arquivo contém informações sigilosas (chaves de API, senhas etc.)
+# que não devem ser compartilhadas no controle de versão.
+.env
+
+# Logs de depuração
+# =================
+# Ignora arquivos de log e depuração.
+*.log
+debug.log
+
+# Logs de teste
+# =================
+.coverage
+.tox
+
+# Arquivos de cache e temporários
+# ===============================
+# Ignora arquivos de cache do pip, setuptools e outros.
+*.egg-info/
+build/
+dist/
+
+# Ignora pastas de cache de diferentes ambientes de desenvolvimento (ex: .pytest_cache)
+.pytest_cache/
+.mypy_cache/
+
+# Arquivos gerados por sistemas operacionais
+# ==========================================
+.DS_Store # macOS
+Thumbs.db # Windows
+
+# Pastas de IDEs
+# ==============
+.idea/ # IntelliJ IDEA
+.vscode/ # VS Code
+
+
+# Pastas do WMS
+# ==============
+
+WMS/
+.WMS/

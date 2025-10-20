@@ -1,0 +1,55 @@
+version: '3.8'
+
+services:
+  # 1. SERVIÇO DO OLLAMA (O Servidor LLM)
+  ollama:
+    image: ollama/ollama
+    container_name: ollama_service
+    # O Ollama deve ser configurado para usar a GPU AMD via ROCm
+    # O runtime 'kfd' permite que o container acesse os drivers ROCm do host
+    # O OLLAMA_ROCM=1 força o uso da aceleração AMD
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: kfd
+              count: all
+              capabilities: [gpu]
+    environment:
+      - OLLAMA_ROCM=1
+      # Aumente o tempo limite para evitar o 'timed out' inicial
+      - OLLAMA_HOST=0.0.0.0:11434
+    ports:
+      - "11434:11434"
+    # Mantenha o cache do modelo Ollama para evitar downloads repetidos
+    volumes:
+      - ./ollama_data:/root/.ollama
+
+  # 2. SERVIÇO DO CHATBOT (O LlamaIndex)
+  rag_app:
+    # Usaremos uma imagem PyTorch da AMD que já vem com ROCm/hip instalado
+    image: rocm/pytorch:latest  # Imagem PyTorch oficial da AMD
+    container_name: rag_app_service
+    # Também precisa de acesso à GPU para embeddings
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: kfd
+              count: all
+              capabilities: [gpu]
+    # Mapeia seu código e seus dados indexados para o container
+    volumes:
+      - .:/app               # Mapeia a pasta do seu projeto para /app
+      - ./storage:/app/storage # Pasta para o seu Vector Index (ChromaDB)
+      - ./WMS:/app/WMS         # Pasta dos seus documentos
+    # Define o diretório de trabalho
+    working_dir: /app
+    # Certifique-se de que o Chatbot espera o Ollama subir
+    depends_on:
+      - ollama
+    # Comando para manter o container rodando para você poder executar os scripts manualmente
+    command: tail -f /dev/null
+    # O Chatbot precisa saber onde o Ollama está rodando
+    environment:
+      - OLLAMA_HOST=http://ollama:11434 # Usa o nome do serviço Docker para comunicação
